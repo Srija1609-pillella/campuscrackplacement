@@ -1,0 +1,59 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Helper function to get user document
+    function getUserData() {
+      return firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data;
+    }
+    
+    // Helper function to check if user exists
+    function userExists() {
+      return request.auth != null &&
+        firestore.exists(/databases/(default)/documents/users/$(request.auth.uid));
+    }
+    
+    // Helper function to check if user is admin
+    function isAdmin() {
+      return userExists() && getUserData().role == 'admin';
+    }
+    
+    // Helper function to check if user is recruiter
+    function isRecruiter() {
+      return userExists() && getUserData().role == 'recruiter';
+    }
+    
+    // Resume uploads - users can only upload/read their own resumes
+    match /resumes/{userId}/{fileName} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == userId;
+      allow delete: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Company materials - recruiters can upload/read for their assigned company
+    match /companies/{companyId}/subjects/{subjectId}/topics/{topicId}/materials/{fileName} {
+      // Allow read for all authenticated users
+      allow read: if request.auth != null;
+      
+      // Allow write: admin OR recruiter with matching companyId
+      allow write: if request.auth != null && (
+        isAdmin() || 
+        (isRecruiter() && 
+         getUserData().companyId != null &&
+         getUserData().companyId == companyId)
+      );
+      
+      // Allow delete: admin OR recruiter with matching companyId
+      allow delete: if request.auth != null && (
+        isAdmin() || 
+        (isRecruiter() && 
+         getUserData().companyId != null &&
+         getUserData().companyId == companyId)
+      );
+    }
+    
+    // Admin can access all other files
+    match /{allPaths=**} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

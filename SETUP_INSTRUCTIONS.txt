@@ -1,0 +1,55 @@
+CAMPUS CRACK - SETUP INSTRUCTIONS
+==================================
+
+1. INSTALL DEPENDENCIES
+   Run: npm install
+
+2. FIREBASE SETUP
+   - Go to Firebase Console (https://console.firebase.google.com/)
+   - Create a new project or use existing one
+   - Enable Authentication (Email/Password)
+   - Create Firestore Database
+   - Enable Storage
+   - Copy your Firebase config
+   - Update src/firebase/config.js with your Firebase credentials
+
+3. FIREBASE FIRESTORE STRUCTURE
+   Create these collections:
+   
+   - users (auto-created on registration)
+   - companies
+   - questions
+   - interviewQuestions
+   - topics (subcollection under companies/{companyId}/topics)
+
+4. RUN THE APPLICATION
+   Run: npm run dev
+   The app will open at http://localhost:3000
+
+5. INITIAL SETUP
+   - Register an admin account (select "Admin" role during registration)
+   - Login as admin
+   - Go to Admin Panel
+   - Add companies
+   - Add practice questions
+   - Add interview questions
+
+6. FEATURES IMPLEMENTED
+   ✓ User Authentication (Login/Register)
+   ✓ Role-based Access (Student, Admin, Recruiter)
+   ✓ Company Selection
+   ✓ Company-based Preparation
+   ✓ Practice Tests with Timer
+   ✓ Mock Interview Practice
+   ✓ Resume Upload & Analysis
+   ✓ Progress Tracking & Analytics
+   ✓ Admin Panel for Content Management
+
+7. TECHNOLOGIES USED
+   - React 18
+   - Firebase (Auth, Firestore, Storage)
+   - React Router
+   - Tailwind CSS
+   - Vite
+   - Recharts (for analytics)
+   - React Hot Toast (for notifications)

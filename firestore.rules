@@ -1,0 +1,161 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper function to check if user is admin
+    function isAdmin() {
+      return request.auth != null && 
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+    
+    // Helper function to check if user is recruiter
+    function isRecruiter() {
+      return request.auth != null && 
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'recruiter';
+    }
+    
+    // Helper function to get recruiter's company ID
+    function getRecruiterCompanyId() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.companyId;
+    }
+    
+    // Helper function to check if recruiter is assigned to this company
+    function isRecruiterForCompany(companyId) {
+      return isRecruiter() && getRecruiterCompanyId() == companyId;
+    }
+    
+    // Users collection
+    match /users/{userId} {
+      // Allow read: own document, admin can read any, or recruiter can read students who applied to their company
+      allow read: if request.auth != null && (
+        request.auth.uid == userId || 
+        isAdmin() ||
+        (isRecruiter() && 
+         resource.data.targetCompany == getRecruiterCompanyId())
+      );
+      
+      // Allow create: 
+      // - Users can create their own document (during registration)
+      // - Admins can create any user document
+      allow create: if request.auth != null && 
+        (request.auth.uid == userId || isAdmin());
+      
+      // Allow update: own document or admin can update any
+      allow update: if request.auth != null && 
+        (request.auth.uid == userId || isAdmin());
+      
+      // Allow delete: only admin can delete
+      allow delete: if isAdmin();
+      
+      // Test Results subcollection - users can create/read their own test results
+      match /testResults/{resultId} {
+        allow read: if request.auth != null && request.auth.uid == userId;
+        allow create: if request.auth != null && request.auth.uid == userId;
+        allow update: if request.auth != null && request.auth.uid == userId;
+        allow delete: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+    
+    // Allow admins and recruiters to query users collection
+    match /users/{document=**} {
+      allow read: if request.auth != null && (isAdmin() || isRecruiter());
+    }
+    
+    // Companies collection
+    match /companies/{companyId} {
+      allow read: if request.auth != null;
+      // Allow write: admin or recruiter assigned to this company
+      allow write: if isAdmin() || isRecruiterForCompany(companyId);
+    }
+    
+    // Questions collection
+    match /questions/{questionId} {
+      allow read: if request.auth != null;
+      allow write: if isAdmin();
+    }
+    
+    // Interview Questions collection
+    match /interviewQuestions/{questionId} {
+      allow read: if request.auth != null;
+      allow write: if isAdmin();
+    }
+    
+    // Subjects subcollection under companies
+    match /companies/{companyId}/subjects/{subjectId} {
+      allow read: if request.auth != null;
+      // Allow write: admin or recruiter assigned to this company
+      allow write: if isAdmin() || isRecruiterForCompany(companyId);
+    }
+    
+    // Topics subcollection under subjects
+    match /companies/{companyId}/subjects/{subjectId}/topics/{topicId} {
+      allow read: if request.auth != null;
+      // Allow write: admin or recruiter assigned to this company
+      allow write: if isAdmin() || isRecruiterForCompany(companyId);
+    }
+    
+    // Materials subcollection under topics
+    match /companies/{companyId}/subjects/{subjectId}/topics/{topicId}/materials/{materialId} {
+      allow read: if request.auth != null;
+      // Allow write: admin or recruiter assigned to this company
+      allow write: if isAdmin() || isRecruiterForCompany(companyId);
+    }
+    
+    // Legacy: Topics subcollection under companies (for backward compatibility)
+    match /companies/{companyId}/topics/{topicId} {
+      allow read: if request.auth != null;
+      // Allow write: admin or recruiter assigned to this company
+      allow write: if isAdmin() || isRecruiterForCompany(companyId);
+    }
+    
+    // Tests subcollection under companies
+    match /companies/{companyId}/tests/{testId} {
+      allow read: if request.auth != null;
+      // Allow write: admin or recruiter assigned to this company
+      allow write: if isAdmin() || isRecruiterForCompany(companyId);
+    }
+    
+    // Questions subcollection under tests
+    match /companies/{companyId}/tests/{testId}/questions/{questionId} {
+      allow read: if request.auth != null;
+      // Allow write: admin or recruiter assigned to this company
+      allow write: if isAdmin() || isRecruiterForCompany(companyId);
+    }
+    
+    // Interview Questions subcollection under companies
+    match /companies/{companyId}/interviewQuestions/{questionId} {
+      allow read: if request.auth != null;
+      // Allow write: admin or recruiter assigned to this company
+      allow write: if isAdmin() || isRecruiterForCompany(companyId);
+    }
+    
+    // Interview Config subcollection under companies
+    match /companies/{companyId}/interviewConfig/{configId} {
+      allow read: if request.auth != null;
+      // Allow write: admin or recruiter assigned to this company
+      allow write: if isAdmin() || isRecruiterForCompany(companyId);
+    }
+    
+    // Evaluations subcollection under companies
+    match /companies/{companyId}/evaluations/{evaluationId} {
+      allow read: if request.auth != null;
+      // Allow write: admin or recruiter assigned to this company
+      allow write: if isAdmin() || isRecruiterForCompany(companyId);
+    }
+    
+    // Test Results subcollection under companies
+    match /companies/{companyId}/testResults/{resultId} {
+      allow read: if request.auth != null;
+      // Allow write: admin or recruiter assigned to this company
+      allow write: if isAdmin() || isRecruiterForCompany(companyId);
+    }
+    
+    // Interview Results subcollection under companies
+    match /companies/{companyId}/interviewResults/{resultId} {
+      allow read: if request.auth != null;
+      // Allow write: admin or recruiter assigned to this company
+      allow write: if isAdmin() || isRecruiterForCompany(companyId);
+    }
+  }
+}

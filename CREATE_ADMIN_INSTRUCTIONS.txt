@@ -1,0 +1,47 @@
+===========================================
+ADMIN ACCOUNT CREATION SCRIPT
+===========================================
+
+HOW TO CREATE AN ADMIN ACCOUNT:
+--------------------------------
+
+1. Open createAdmin.js file
+2. Edit the adminDetails object:
+   - Change 'name' to your admin name
+   - Change 'email' to your admin email
+   - Change 'password' to a secure password (min 6 characters)
+   - Keep 'role' as 'admin'
+
+3. Run the script:
+   npm run create-admin
+
+   OR
+
+   node createAdmin.js
+
+4. After successful creation:
+   - DELETE the createAdmin.js file
+   - Login with the admin credentials
+   - CHANGE the password immediately after first login
+
+===========================================
+EXAMPLE ADMIN DETAILS:
+===========================================
+
+const adminDetails = {
+  name: 'Admin User',
+  email: 'admin@campuscrack.com',
+  password: 'Admin@123456',
+  role: 'admin'
+};
+
+===========================================
+SECURITY NOTES:
+===========================================
+
+⚠️  This script should be DELETED after use
+⚠️  Change admin password after first login
+⚠️  Never commit this script to version control
+⚠️  Use a strong password (min 8 characters recommended)
+
+===========================================
